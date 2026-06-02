@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Organiza tu día</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1a2e;
+      --accent: #e63946;
+      --muted: #6b7280;
+      --card-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--dark);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      margin-left: 2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    /* HERO */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 4rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: 'FLOW';
+      position: absolute;
+      right: -2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Playfair Display', serif;
+      font-size: 20rem;
+      font-weight: 900;
+      color: rgba(26,26,46,0.05);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      line-height: 1.05;
+      font-weight: 900;
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .btn-primary-custom {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 0.85rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary-custom:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-custom {
+      background: transparent;
+      color: var(--dark);
+      border: 1.5px solid var(--dark);
+      padding: 0.85rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+      margin-left: 1rem;
+    }
+
+    .btn-outline-custom:hover {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      background: var(--dark);
+      color: #fff;
+      padding: 2rem;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* FEATURES */
+    .features { padding: 6rem 2rem; }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.7;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 2rem;
+      height: 100%;
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: var(--cream);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    /* TASK DEMO */
+    .demo-section {
+      background: var(--dark);
+      padding: 6rem 2rem;
+      color: #fff;
+    }
+
+    .demo-section .section-title { color: #fff; }
+    .demo-section .section-sub { color: rgba(255,255,255,0.55); }
+
+    .task-app {
+      background: #252540;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 460px;
+    }
+
+    .task-app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .task-app-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .task-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+    }
+
+    .task-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    #taskInput {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #taskInput::placeholder { color: rgba(255,255,255,0.35); }
+    #taskInput:focus { border-color: var(--accent); }
+
+    #addBtn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    #addBtn:hover { opacity: 0.85; }
+
+    .task-list { list-style: none; padding: 0; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .task-item:last-child { border-bottom: none; }
+
+    .task-check {
+      width: 20px; height: 20px;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .task-check.done {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-check.done::after {
+      content: '✓';
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.85);
+      transition: color 0.2s;
+    }
+
+    .task-text.done {
+      color: rgba(255,255,255,0.3);
+      text-decoration: line-through;
+    }
+
+    .task-delete {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.2);
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.2s;
+      padding: 0;
+    }
+
+    .task-delete:hover { color: var(--accent); }
+
+    /* PRICING */
+    .pricing { padding: 6rem 2rem; }
+
+    .price-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 2.5rem 2rem;
+      border: 1px solid rgba(0,0,0,0.08);
+      text-align: center;
+      height: 100%;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .price-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    }
+
+    .price-card.featured {
+      background: var(--dark);
+      color: #fff;
+      border-color: transparent;
+      position: relative;
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.85rem;
+      border-radius: 20px;
+    }
+
+    .price-plan {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .price-card.featured .price-plan { color: rgba(255,255,255,0.5); }
+
+    .price-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .price-period {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .price-card.featured .price-period { color: rgba(255,255,255,0.45); }
+
+    .price-features { list-style: none; padding: 0; text-align: left; margin-bottom: 2rem; }
+    .price-features li {
+      padding: 0.5rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .price-card.featured .price-features li {
+      color: rgba(255,255,255,0.65);
+      border-bottom-color: rgba(255,255,255,0.07);
+    }
+
+    .price-features li::before {
+      content: '✓ ';
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* CTA */
+    .cta-section {
+      background: var(--accent);
+      padding: 5rem 2rem;
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: #fff;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      color: rgba(255,255,255,0.8);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--accent);
+      border: none;
+      padding: 0.9rem 2.2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-white:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      color: var(--accent);
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.45);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.85rem;
+    }
+
+    footer span { color: var(--accent); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero::before { display: none; }
+      .btn-outline-custom { margin-left: 0; margin-top: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Task<span>Flow</span></div>
+    <div class="nav-links">
+      <a href="#features">Características</a>
+      <a href="#demo">Demo</a>
+      <a href="#pricing">Precios</a>
+      <a href="#" class="btn-primary-custom" style="padding: 0.5rem 1.25rem; margin-left: 2rem;">Empezar gratis</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-tag">✦ Productividad sin complicaciones</span>
+      <h1>Organiza tu día,<br /><em>logra más.</em></h1>
+      <p>TaskFlow es la app minimalista que te ayuda a capturar ideas, gestionar tareas y mantener el foco en lo que realmente importa.</p>
+      <a href="#demo" class="btn-primary-custom">Ver demo interactivo</a>
+      <a href="#features" class="btn-outline-custom">Saber más</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-item">
+            <span class="stat-num" id="counter1">0</span>
+            <span class="stat-label">Usuarios activos</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item">
+            <span class="stat-num" id="counter2">0</span>
+            <span class="stat-label">Tareas completadas</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item">
+            <span class="stat-num" id="counter3">0</span>
+            <span class="stat-label">Países</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-item">
+            <span class="stat-num" id="counter4">0</span>
+            <span class="stat-label">Valoración media</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="row mb-5">
+        <div class="col-lg-6">
+          <span class="section-label">Lo que ofrecemos</span>
+          <h2 class="section-title">Simple por fuera,<br />poderoso por dentro.</h2>
+        </div>
+        <div class="col-lg-6 d-flex align-items-end">
+          <p class="section-sub">Herramientas pensadas para que pases menos tiempo organizando y más tiempo haciendo.</p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Captura rápida</h3>
+            <p>Agrega tareas en segundos. Sin menús, sin formularios. Solo escribe y presiona Enter.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Vista diaria</h3>
+            <p>Cada mañana ves exactamente lo que necesitas hacer hoy. Sin ruido, sin distracción.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3>Recordatorios</h3>
+            <p>Recibe notificaciones en el momento justo para no perder ningún deadline importante.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Estadísticas</h3>
+            <p>Ve tu progreso semanal y mensual. Celebra tus rachas y mejora tus hábitos.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">🌙</div>
+            <h3>Modo oscuro</h3>
+            <p>Cuida tu vista. Trabaja de noche cómodamente con un diseño pensado para la oscuridad.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="feature-icon">☁️</div>
+            <h3>Sincronización</h3>
+            <p>Tus tareas disponibles en todos tus dispositivos, en tiempo real y sin esfuerzo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo-section" id="demo">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <span class="section-label">Pruébalo ahora</span>
+          <h2 class="section-title">Así de sencillo<br />es usar TaskFlow.</h2>
+          <p class="section-sub" style="margin-top: 1rem;">Escribe una tarea, presiona el botón y márcala como completada. Así de simple.</p>
+        </div>
+        <div class="col-lg-7">
+          <div class="task-app">
+            <div class="task-app-header">
+              <span class="task-app-title">Mis tareas del día</span>
+              <span class="task-badge" id="taskCount">3 pendientes</span>
+            </div>
+            <div class="task-input-row">
+              <input type="text" id="taskInput" placeholder="Agregar nueva tarea…" maxlength="60" />
+              <button id="addBtn">+</button>
+            </div>
+            <ul class="task-list" id="taskList">
+              <li class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <span class="task-text">Revisar el diseño en Figma</span>
+                <button class="task-delete" onclick="deleteTask(this)">✕</button>
+              </li>
+              <li class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <span class="task-text">Subir cambios al repositorio</span>
+                <button class="task-delete" onclick="deleteTask(this)">✕</button>
+              </li>
+              <li class="task-item">
+                <div class="task-check" onclick="toggleTask(this)"></div>
+                <span class="task-text">Escribir documentación del componente</span>
+                <button class="task-delete" onclick="deleteTask(this)">✕</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-label">Planes</span>
+        <h2 class="section-title">Elige tu plan</h2>
+        <p class="section-sub mx-auto">Sin sorpresas. Sin cobros ocultos. Cancela cuando quieras.</p>
+      </div>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+          <div class="price-card">
+            <p class="price-plan">Gratis</p>
+            <div class="price-amount">$0</div>
+            <p class="price-period">para siempre</p>
+            <ul class="price-features">
+              <li>Hasta 10 tareas</li>
+              <li>Vista diaria</li>
+              <li>Acceso web</li>
+              <li>1 lista</li>
+            </ul>
+            <a href="#" class="btn-outline-custom" style="width:100%; text-align:center; margin:0;">Empezar</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="price-card featured">
+            <span class="featured-badge">Popular</span>
+            <p class="price-plan">Pro</p>
+            <div class="price-amount">$9</div>
+            <p class="price-period">al mes</p>
+            <ul class="price-features">
+              <li>Tareas ilimitadas</li>
+              <li>Recordatorios</li>
+              <li>App móvil</li>
+              <li>Estadísticas</li>
+              <li>Sincronización</li>
+            </ul>
+            <a href="#" class="btn-white" style="width:100%; text-align:center;">Comenzar gratis 7 días</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="price-card">
+            <p class="price-plan">Equipo</p>
+            <div class="price-amount">$29</div>
+            <p class="price-period">al mes</p>
+            <ul class="price-features">
+              <li>Todo en Pro</li>
+              <li>Hasta 15 usuarios</li>
+              <li>Proyectos compartidos</li>
+              <li>Panel de administrador</li>
+            </ul>
+            <a href="#" class="btn-outline-custom" style="width:100%; text-align:center; margin:0;">Contactar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Empieza hoy, gratis.</h2>
+      <p>Sin tarjeta de crédito. Sin complicaciones. Solo productividad.</p>
+      <a href="#demo" class="btn-white">Probar TaskFlow →</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Hecho con <span>♥</span> usando HTML, CSS, JavaScript y Bootstrap &nbsp;·&nbsp; TaskFlow 2025</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ── CONTADOR ANIMADO ──────────────────────────────────
+    function animateCounter(el, target, suffix = '', duration = 1500) {
+      let start = 0;
+      const step = target / (duration / 16);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) { start = target; clearInterval(timer); }
+        el.textContent = Math.floor(start).toLocaleString() + suffix;
+      }, 16);
+    }
+
+    const observed = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          animateCounter(document.getElementById('counter1'), 12500, '+');
+          animateCounter(document.getElementById('counter2'), 980000, '+');
+          animateCounter(document.getElementById('counter3'), 42);
+          document.getElementById('counter4').textContent = '4.9★';
+          observed.disconnect();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    observed.observe(document.querySelector('.stats-bar'));
+
+    // ── TASK APP ──────────────────────────────────────────
+    function updateCount() {
+      const total = document.querySelectorAll('.task-item').length;
+      const done  = document.querySelectorAll('.task-check.done').length;
+      const pending = total - done;
+      const badge = document.getElementById('taskCount');
+      badge.textContent = pending === 0 ? '¡Todo listo! 🎉' : `${pending} pendiente${pending !== 1 ? 's' : ''}`;
+    }
+
+    function toggleTask(check) {
+      check.classList.toggle('done');
+      check.nextElementSibling.classList.toggle('done');
+      updateCount();
+    }
+
+    function deleteTask(btn) {
+      btn.closest('.task-item').remove();
+      updateCount();
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const li = document.createElement('li');
+      li.className = 'task-item';
+      li.innerHTML = `
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <span class="task-text">${text}</span>
+        <button class="task-delete" onclick="deleteTask(this)">✕</button>
+      `;
+      document.getElementById('taskList').prepend(li);
+      input.value = '';
+      updateCount();
+    }
+
+    document.getElementById('addBtn').addEventListener('click', addTask);
+    document.getElementById('taskInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // ── SMOOTH SCROLL ────────────────────────────────────
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+</body>
+</html>
